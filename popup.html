@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Menú semanal</title>
+<style>
+  :root { --fg:#172b4d; --muted:#5e6c84; --line:#dfe1e6; --soft:#f4f5f7; --accent:#0c66e4; --ok:#1f845a; --err:#c9372c; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; }
+  body { font:14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color:var(--fg); }
+  #content { padding:4px 2px 8px; display:flex; flex-direction:column; gap:12px; }
+  p { margin:0; }
+  .muted { color:var(--muted); font-size:13px; }
+  .label { font-size:12px; font-weight:600; color:var(--muted); margin-bottom:4px; }
+  button { font:inherit; cursor:pointer; border-radius:4px; }
+  .primary { background:var(--accent); color:#fff; border:0; padding:8px 12px; font-weight:600; width:100%; }
+  .primary:hover { filter:brightness(1.1); }
+  .primary:disabled { opacity:.6; cursor:default; }
+  .seg { display:flex; gap:4px; }
+  .seg button, .chip { flex:1; border:1px solid var(--line); background:#fff; padding:6px 4px; color:var(--fg); }
+  .seg button[aria-pressed="true"], .chip[aria-pressed="true"] { background:#e9f2ff; border-color:var(--accent); color:var(--accent); font-weight:600; }
+  .chips { display:flex; gap:4px; }
+  .chip { padding:4px 0; font-size:13px; }
+  details { border-top:1px solid var(--line); padding-top:8px; }
+  summary { cursor:pointer; font-weight:600; font-size:13px; }
+  .rules { display:flex; flex-direction:column; gap:8px; margin-top:8px; font-size:13px; }
+  .rules label { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .rules input[type=number] { width:56px; padding:3px 6px; border:1px solid var(--line); border-radius:4px; font:inherit; }
+  .status { font-size:13px; padding:8px 10px; border-radius:4px; background:var(--soft); }
+  .status.ok { background:#dcfff1; color:var(--ok); }
+  .status.err { background:#ffeceb; color:var(--err); }
+  ul.preview { margin:0; padding-left:18px; font-size:13px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div id="content">
+  <div id="v-loading" class="muted">Cargando…</div>
+
+  <div id="v-auth" hidden>
+    <p>Para leer los platos y crear las tarjetas del menú, el Power-Up necesita permiso para editar este tablero. Solo se pide una vez por persona.</p>
+    <p style="margin-top:10px"><button class="primary" id="btn-auth">Conectar con Trello</button></p>
+  </div>
+
+  <div id="v-setup" hidden>
+    <p>Este tablero aún no tiene las listas del menú. Se crearán <b>Menú de la semana</b> y <b>Repertorio</b>, más etiquetas para categorías, esfuerzo y «Fijo».</p>
+    <label class="muted" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="chk-examples" checked> Añadir 12 platos de ejemplo</label>
+    <button class="primary" id="btn-setup">Preparar tablero</button>
+  </div>
+
+  <div id="v-main" hidden>
+    <div>
+      <div class="label">Semana</div>
+      <div class="seg" id="seg-week"></div>
+    </div>
+    <div>
+      <div class="label">Días a planificar</div>
+      <div class="chips" id="chips-days"></div>
+    </div>
+    <details>
+      <summary>Reglas de la rotación</summary>
+      <div class="rules">
+        <label for="in-avoid">No repetir platos de las últimas … semanas <input type="number" id="in-avoid" min="0" max="8"></label>
+        <label for="in-maxcat">Máximo por categoría a la semana <input type="number" id="in-maxcat" min="1" max="7"></label>
+        <label for="in-quick"><span>Nada elaborado de lunes a jueves</span> <input type="checkbox" id="in-quick"></label>
+      </div>
+    </details>
+    <p class="muted" id="hint"></p>
+    <button class="primary" id="btn-gen">Generar menú</button>
+  </div>
+
+  <div id="status" class="status" hidden></div>
+</div>
+
+<script src="https://p.trellocdn.com/power-up.min.js"></script>
+<script src="./config.js"></script>
+<script src="./logic.js"></script>
+<script src="./popup.js"></script>
+</body>
+</html>
